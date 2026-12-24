@@ -74,6 +74,7 @@ const shopItems = {
 };
 
 let coins = 20;
+
 let supplies = {
   food: 5,
   treats: 3,
@@ -81,6 +82,173 @@ let supplies = {
 };
 
 let selectedCat = "oreo";
+
+// AUDIO SYSTEM
+
+let soundEnabled = true;
+let audioContext = null;
+let meowCount = 0;
+
+function getAudioContext() {
+  if (!audioContext) {
+    const AudioContextClass =
+      window.AudioContext || window.webkitAudioContext;
+
+    if (!AudioContextClass) return null;
+
+    audioContext = new AudioContextClass();
+  }
+
+  if (audioContext.state === "suspended") {
+    audioContext.resume();
+  }
+
+  return audioContext;
+}
+
+function playMeow() {
+  if (!soundEnabled) return;
+
+  const context = getAudioContext();
+  if (!context) return;
+
+  const now = context.currentTime;
+
+  // Every click moves to another meow pitch
+  const pitches = [430, 520, 610, 480, 700, 560, 390, 650];
+  const pitch = pitches[meowCount % pitches.length];
+
+  meowCount++;
+
+  const oscillator = context.createOscillator();
+  const volume = context.createGain();
+
+  oscillator.type = "sine";
+
+  oscillator.frequency.setValueAtTime(pitch, now);
+  oscillator.frequency.exponentialRampToValueAtTime(
+    pitch * 1.45,
+    now + 0.12
+  );
+  oscillator.frequency.exponentialRampToValueAtTime(
+    pitch * 0.75,
+    now + 0.34
+  );
+
+  volume.gain.setValueAtTime(0.0001, now);
+  volume.gain.exponentialRampToValueAtTime(0.16, now + 0.04);
+  volume.gain.exponentialRampToValueAtTime(0.0001, now + 0.38);
+
+  oscillator.connect(volume);
+  volume.connect(context.destination);
+
+  oscillator.start(now);
+  oscillator.stop(now + 0.4);
+}
+
+function playTone(frequency, duration = 0.2, type = "sine") {
+  if (!soundEnabled) return;
+
+  const context = getAudioContext();
+  if (!context) return;
+
+  const now = context.currentTime;
+
+  const oscillator = context.createOscillator();
+  const volume = context.createGain();
+
+  oscillator.type = type;
+  oscillator.frequency.setValueAtTime(frequency, now);
+
+  volume.gain.setValueAtTime(0.0001, now);
+  volume.gain.exponentialRampToValueAtTime(0.09, now + 0.025);
+  volume.gain.exponentialRampToValueAtTime(
+    0.0001,
+    now + duration
+  );
+
+  oscillator.connect(volume);
+  volume.connect(context.destination);
+
+  oscillator.start(now);
+  oscillator.stop(now + duration + 0.02);
+}
+
+function playActionSound(action) {
+  if (!soundEnabled) return;
+
+  switch (action) {
+    case "pet":
+    case "cuddle":
+      // Soft purring-style sound
+      playTone(100, 0.35, "triangle");
+      setTimeout(() => playTone(85, 0.3, "triangle"), 130);
+      break;
+
+    case "feed":
+      playTone(220, 0.15, "triangle");
+      break;
+
+    case "play":
+      playTone(650, 0.18, "sine");
+      break;
+
+    case "treat":
+      playTone(780, 0.2, "sine");
+      break;
+  }
+}
+
+function playCoinSound() {
+  if (!soundEnabled) return;
+
+  playTone(850, 0.12);
+  setTimeout(() => playTone(1100, 0.16), 90);
+}
+
+function playShopSound() {
+  if (!soundEnabled) return;
+
+  playTone(520, 0.12);
+  setTimeout(() => playTone(700, 0.15), 100);
+}
+
+function createSoundButton() {
+  const header = document.querySelector(".topbar");
+
+  const button = document.createElement("button");
+  button.id = "soundToggle";
+  button.textContent = "🔊 Sound on";
+  button.type = "button";
+
+  button.style.cssText = `
+    padding: 10px 14px;
+    border: 1px solid #f2e5e8;
+    border-radius: 25px;
+    background: white;
+    color: #59434e;
+    font-family: inherit;
+    font-weight: 900;
+    cursor: pointer;
+    white-space: nowrap;
+  `;
+
+  button.addEventListener("click", () => {
+    soundEnabled = !soundEnabled;
+
+    button.textContent = soundEnabled
+      ? "🔊 Sound on"
+      : "🔇 Sound off";
+
+    if (soundEnabled) {
+      getAudioContext();
+    }
+  });
+
+  header.appendChild(button);
+}
+
+// GAME FUNCTIONS
 
 function clamp(value) {
   return Math.max(0, Math.min(100, Number(value) || 0));
@@ -103,6 +271,7 @@ function saveGame() {
 
   try {
     localStorage.setItem("kavishaPawfectPals", JSON.stringify(data));
+
     document.getElementById("shopMessage").textContent =
       "Your progress has been saved ♡";
   } catch (error) {
@@ -140,7 +309,7 @@ function loadGame() {
       });
     }
   } catch (error) {
-    console.warn("Could not load saved game:", error);
+    console.warn("Could not load game:", error);
   }
 }
 
@@ -196,6 +365,8 @@ function selectCat(id) {
   if (!cats[id]) return;
 
   selectedCat = id;
+
+  playMeow();
   updateScreen();
 
   const messages = {
@@ -234,6 +405,7 @@ function addDiary(message) {
 function earnCoins(amount) {
   coins += amount;
   updateWallet();
+  playCoinSound();
 }
 
 function interact(action) {
@@ -241,15 +413,19 @@ function interact(action) {
 
   if (action === "feed" && supplies.food <= 0) {
     showSpeech(selectedCat, "no food left!");
+
     document.getElementById("shopMessage").textContent =
       "You're out of cat food! Visit the shop 🥣";
+
     return;
   }
 
   if (action === "treat" && supplies.treats <= 0) {
     showSpeech(selectedCat, "no treats left!");
+
     document.getElementById("shopMessage").textContent =
       "You're out of treats! Visit the shop 🦴";
+
     return;
   }
 
@@ -284,13 +460,17 @@ function interact(action) {
       return;
   }
 
+  playActionSound(action);
+
   const reactions = cat.messages[action];
   const reaction = reactions[Math.floor(Math.random() * reactions.length)];
 
   const reward = rewards[action];
+
   earnCoins(reward);
 
   showSpeech(selectedCat, reaction);
+
   addDiary(
     `${cat.name}: ${action}! You earned ${reward} paw coins 🐾`
   );
@@ -304,17 +484,19 @@ function interact(action) {
 
 function buyItem(itemId) {
   const item = shopItems[itemId];
-
   if (!item) return;
 
   if (coins < item.price) {
     document.getElementById("shopMessage").textContent =
       `You need ${item.price - coins} more paw coins for ${item.name}!`;
+
     return;
   }
 
   coins -= item.price;
   supplies[itemId] += item.amount;
+
+  playShopSound();
 
   document.getElementById("shopMessage").textContent =
     `You bought ${item.name}! Added ${item.amount} to your supplies ♡`;
@@ -327,6 +509,8 @@ function buyItem(itemId) {
 
 function startGame() {
   loadGame();
+
+  createSoundButton();
 
   document.querySelectorAll(".cat").forEach(button => {
     button.addEventListener("click", () => {
