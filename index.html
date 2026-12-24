@@ -1,0 +1,121 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kavisha's Pawfect Pals 🐾</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+  <main class="game">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">A LITTLE WORLD FULL OF LOVE</p>
+        <h1>Kavisha's <span>Pawfect Pals</span> ♡</h1>
+        <p class="subtitle">Your three little companions are waiting for you</p>
+      </div>
+      <div class="save-indicator">
+        <span class="save-dot"></span>
+        <span id="saveStatus">Saved</span>
+      </div>
+    </header>
+
+    <section class="room">
+      <div class="room-label">♡ THE CAT ROOM ♡</div>
+      <div class="window">
+        <div class="sun"></div>
+        <div class="cloud cloud-one"></div>
+        <div class="cloud cloud-two"></div>
+        <div class="window-sill"></div>
+      </div>
+      <div class="shelf">
+        <span>🌿</span><span>🪴</span><span>🌼</span>
+      </div>
+      <div class="wall-picture">♡</div>
+      <div class="rug"></div>
+      <div class="cat-area" id="catArea">
+        <button class="cat" data-cat="oreo" style="--cat-x: 15%">
+          <span class="speech" id="speech-oreo">hello!</span>
+          <span class="cat-emoji oreo">🐈‍⬛</span>
+          <span class="cat-name">Oreo</span>
+          <span class="cat-heart">♡</span>
+        </button>
+        <button class="cat" data-cat="koko" style="--cat-x: 44%">
+          <span class="speech" id="speech-koko">meow!</span>
+          <span class="cat-emoji koko">🐈</span>
+          <span class="cat-name">Koko</span>
+          <span class="cat-heart">♡</span>
+        </button>
+        <button class="cat" data-cat="nugget" style="--cat-x: 73%">
+          <span class="speech" id="speech-nugget">hi there!</span>
+          <span class="cat-emoji nugget">🐈</span>
+          <span class="cat-name">Nugget</span>
+          <span class="cat-heart">♡</span>
+        </button>
+      </div>
+      <div class="floor">
+        <div class="food-bowl">🥣</div>
+        <div class="toy-ball">🧶</div>
+        <div class="cat-bed">🛏️</div>
+      </div>
+    </section>
+
+    <section class="content">
+      <div class="panel cat-panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">YOUR COMPANION</p>
+            <h2 id="selectedName">Oreo 🖤</h2>
+          </div>
+          <span class="mood-pill" id="mood">Happy</span>
+        </div>
+
+        <p class="cat-description" id="description">A little curious, a little cheeky, and always doing their own thing.</p>
+
+        <div class="stats">
+          <div class="stat">
+            <div class="stat-label"><span>♡ Happiness</span><strong id="happinessValue">75%</strong></div>
+            <div class="bar"><div id="happinessBar" class="bar-fill happiness-fill"></div></div>
+          </div>
+          <div class="stat">
+            <div class="stat-label"><span>🍗 Fullness</span><strong id="fullnessValue">70%</strong></div>
+            <div class="bar"><div id="fullnessBar" class="bar-fill fullness-fill"></div></div>
+          </div>
+          <div class="stat">
+            <div class="stat-label"><span>⚡ Energy</span><strong id="energyValue">85%</strong></div>
+            <div class="bar"><div id="energyBar" class="bar-fill energy-fill"></div></div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="action-btn pink" data-action="pet"><span>♡</span> Pet</button>
+          <button class="action-btn yellow" data-action="feed"><span>🥣</span> Feed</button>
+          <button class="action-btn purple" data-action="play"><span>🧶</span> Play</button>
+          <button class="action-btn green" data-action="treat"><span>🦴</span> Treat</button>
+          <button class="action-btn blue" data-action="cuddle"><span>☁️</span> Cuddle</button>
+        </div>
+      </div>
+
+      <aside class="panel side-panel">
+        <p class="eyebrow">LITTLE MOMENTS</p>
+        <h2>Cat diary 📖</h2>
+        <div id="diary" class="diary">
+          <p class="diary-entry">Your little family is ready for some love ♡</p>
+        </div>
+        <div class="inventory">
+          <h3>Your supplies</h3>
+          <div class="supply"><span>🥣 Cat food</span><strong id="foodCount">10</strong></div>
+          <div class="supply"><span>🦴 Treats</span><strong id="treatCount">5</strong></div>
+          <div class="supply"><span>🧶 Toys</span><strong>Unlimited</strong></div>
+        </div>
+      </aside>
+    </section>
+
+    <footer>Made with love for Kavisha ♡</footer>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
