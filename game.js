@@ -106,8 +106,8 @@ try {
 }
 
 const catSounds = {
-  meow: "sounds/meow.ogg",
-  purr: "sounds/purr.oga"
+  meow: "sounds/meow.mp3",
+  purr: "sounds/purr.mp3"
 };
 
 function playCatSound(type) {
