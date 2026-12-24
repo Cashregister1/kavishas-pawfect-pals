@@ -83,7 +83,9 @@ let supplies = {
 
 let selectedCat = "oreo";
 
-// AUDIO
+// =====================================
+// REAL CAT AUDIO
+// =====================================
 
 let soundEnabled = true;
 let activeCatAudio = null;
@@ -94,46 +96,55 @@ try {
   soundEnabled = true;
 }
 
+const catSounds = {
+  meow: "sounds/meow.ogg",
+  purr: "sounds/purr.oga"
+};
+
 function playCatSound(type) {
   if (!soundEnabled) return;
+  if (!catSounds[type]) return;
 
-  const file = type === "purr"
-    ? "sounds/purr.oga"
-    : "sounds/meow.ogg";
-
+  // Stop the previous sound so they don't overlap
   if (activeCatAudio) {
     activeCatAudio.pause();
     activeCatAudio.currentTime = 0;
   }
 
-  activeCatAudio = new Audio(file);
-  activeCatAudio.volume = 0.75;
+  const audio = new Audio(catSounds[type]);
 
-  // Tiny playback variation so repeated meows sound less identical
+  activeCatAudio = audio;
+  audio.volume = 0.75;
+
+  // Small variation in playback speed
   if (type === "meow") {
-    activeCatAudio.playbackRate = 0.92 + Math.random() * 0.16;
+    audio.playbackRate = 0.92 + Math.random() * 0.16;
   } else {
-    activeCatAudio.playbackRate = 0.97 + Math.random() * 0.06;
+    audio.playbackRate = 0.97 + Math.random() * 0.06;
   }
 
-  activeCatAudio.play().catch(error => {
-    console.warn("Could not play cat sound:", error);
+  audio.play().catch(error => {
+    console.warn("Cat audio could not play:", error);
   });
 }
 
 function createSoundButton() {
-  const topbar = document.querySelector(".topbar");
-  if (!topbar || document.getElementById("soundToggle")) return;
+  const wallet = document.querySelector(".wallet");
+
+  if (!wallet || document.getElementById("soundToggle")) return;
 
   const button = document.createElement("button");
+
   button.id = "soundToggle";
   button.type = "button";
+  button.setAttribute("aria-label", "Toggle game sounds");
 
   Object.assign(button.style, {
-    border: "1px solid #f2e5e8",
-    borderRadius: "25px",
-    padding: "10px 14px",
-    background: "white",
+    border: "none",
+    borderRadius: "20px",
+    padding: "7px 10px",
+    marginLeft: "8px",
+    background: "#fff0f5",
     color: "#806371",
     fontFamily: "inherit",
     fontSize: "12px",
@@ -162,20 +173,23 @@ function createSoundButton() {
     updateSoundButton();
   });
 
-  topbar.appendChild(button);
+  wallet.appendChild(button);
   updateSoundButton();
 }
 
 function updateSoundButton() {
   const button = document.getElementById("soundToggle");
+
   if (!button) return;
 
   button.textContent = soundEnabled
-    ? "🔊 Sound on"
-    : "🔇 Sound off";
+    ? "🔊"
+    : "🔇";
 }
 
-// GAME FUNCTIONS
+// =====================================
+// ORIGINAL GAME FUNCTIONS
+// =====================================
 
 function clamp(value) {
   return Math.max(0, Math.min(100, Number(value) || 0));
@@ -235,7 +249,7 @@ function loadGame() {
       });
     }
   } catch (error) {
-    console.warn("Could not load game:", error);
+    console.warn("Could not load saved game:", error);
   }
 }
 
@@ -386,7 +400,7 @@ function interact(action) {
       return;
   }
 
-  // Purring for affection, meowing for the other activities
+  // Real purring for affection, real meows for other actions
   if (action === "pet" || action === "cuddle") {
     playCatSound("purr");
   } else {
@@ -394,9 +408,7 @@ function interact(action) {
   }
 
   const reactions = cat.messages[action];
-  const reaction = reactions[
-    Math.floor(Math.random() * reactions.length)
-  ];
+  const reaction = reactions[Math.floor(Math.random() * reactions.length)];
 
   const reward = rewards[action];
 
@@ -417,6 +429,7 @@ function interact(action) {
 
 function buyItem(itemId) {
   const item = shopItems[itemId];
+
   if (!item) return;
 
   if (coins < item.price) {
