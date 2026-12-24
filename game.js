@@ -1,4 +1,8 @@
 
+// =====================================
+// KAVISHA'S PAWFECT PALS
+// =====================================
+
 const cats = {
   oreo: {
     name: "Oreo",
@@ -15,6 +19,7 @@ const cats = {
       cuddle: ["fine, you can stay", "purr... so comfy", "i like this ♡"]
     }
   },
+
   koko: {
     name: "Koko",
     emoji: "🤍",
@@ -30,6 +35,7 @@ const cats = {
       cuddle: ["my favourite place", "don't go yet ♡", "so warm..."]
     }
   },
+
   nugget: {
     name: "Nugget",
     emoji: "🧡",
@@ -61,11 +67,13 @@ const shopItems = {
     price: 10,
     amount: 5
   },
+
   treats: {
     name: "Treat box",
     price: 8,
     amount: 5
   },
+
   toys: {
     name: "New toy",
     price: 15,
@@ -91,7 +99,8 @@ let soundEnabled = true;
 let activeCatAudio = null;
 
 try {
-  soundEnabled = localStorage.getItem("pawfectPalsSound") !== "off";
+  soundEnabled =
+    localStorage.getItem("pawfectPalsSound") !== "off";
 } catch (error) {
   soundEnabled = true;
 }
@@ -105,7 +114,7 @@ function playCatSound(type) {
   if (!soundEnabled) return;
   if (!catSounds[type]) return;
 
-  // Stop the previous sound so they don't overlap
+  // Stop the previous sound
   if (activeCatAudio) {
     activeCatAudio.pause();
     activeCatAudio.currentTime = 0;
@@ -116,7 +125,7 @@ function playCatSound(type) {
   activeCatAudio = audio;
   audio.volume = 0.75;
 
-  // Small variation in playback speed
+  // Slight playback variation
   if (type === "meow") {
     audio.playbackRate = 0.92 + Math.random() * 0.16;
   } else {
@@ -131,7 +140,9 @@ function playCatSound(type) {
 function createSoundButton() {
   const wallet = document.querySelector(".wallet");
 
-  if (!wallet || document.getElementById("soundToggle")) return;
+  if (!wallet || document.getElementById("soundToggle")) {
+    return;
+  }
 
   const button = document.createElement("button");
 
@@ -182,18 +193,20 @@ function updateSoundButton() {
 
   if (!button) return;
 
-  button.textContent = soundEnabled
-    ? "🔊"
-    : "🔇";
+  button.textContent = soundEnabled ? "🔊" : "🔇";
 }
 
 // =====================================
-// ORIGINAL GAME FUNCTIONS
+// HELPER FUNCTIONS
 // =====================================
 
 function clamp(value) {
   return Math.max(0, Math.min(100, Number(value) || 0));
 }
+
+// =====================================
+// SAVE GAME
+// =====================================
 
 function saveGame() {
   const data = {
@@ -211,7 +224,11 @@ function saveGame() {
   });
 
   try {
-    localStorage.setItem("kavishaPawfectPals", JSON.stringify(data));
+    localStorage.setItem(
+      "kavishaPawfectPals",
+      JSON.stringify(data)
+    );
+
     document.getElementById("shopMessage").textContent =
       "Your progress has been saved ♡";
   } catch (error) {
@@ -224,6 +241,7 @@ function saveGame() {
 function loadGame() {
   try {
     const saved = localStorage.getItem("kavishaPawfectPals");
+
     if (!saved) return;
 
     const data = JSON.parse(saved);
@@ -233,14 +251,26 @@ function loadGame() {
     }
 
     if (data.supplies) {
-      supplies.food = Math.max(0, Number(data.supplies.food) || 0);
-      supplies.treats = Math.max(0, Number(data.supplies.treats) || 0);
-      supplies.toys = Math.max(0, Number(data.supplies.toys) || 0);
+      supplies.food = Math.max(
+        0,
+        Number(data.supplies.food) || 0
+      );
+
+      supplies.treats = Math.max(
+        0,
+        Number(data.supplies.treats) || 0
+      );
+
+      supplies.toys = Math.max(
+        0,
+        Number(data.supplies.toys) || 0
+      );
     }
 
     if (data.cats) {
       Object.keys(cats).forEach(id => {
         const savedCat = data.cats[id];
+
         if (!savedCat) return;
 
         cats[id].happiness = clamp(savedCat.happiness);
@@ -252,6 +282,10 @@ function loadGame() {
     console.warn("Could not load saved game:", error);
   }
 }
+
+// =====================================
+// UPDATE GAME DISPLAY
+// =====================================
 
 function updateWallet() {
   document.getElementById("coins").textContent = coins;
@@ -265,8 +299,11 @@ function updateInventory() {
 }
 
 function updateStat(name, value) {
-  document.getElementById(name + "Value").textContent = value + "%";
-  document.getElementById(name + "Bar").style.width = value + "%";
+  document.getElementById(name + "Value").textContent =
+    value + "%";
+
+  document.getElementById(name + "Bar").style.width =
+    value + "%";
 }
 
 function updateScreen() {
@@ -275,19 +312,25 @@ function updateScreen() {
   document.getElementById("selectedName").textContent =
     `${cat.name} ${cat.emoji}`;
 
-  document.getElementById("description").textContent = cat.description;
+  document.getElementById("description").textContent =
+    cat.description;
 
   updateStat("happiness", cat.happiness);
   updateStat("fullness", cat.fullness);
   updateStat("energy", cat.energy);
 
-  const average = (cat.happiness + cat.fullness + cat.energy) / 3;
+  const average =
+    (cat.happiness + cat.fullness + cat.energy) / 3;
 
   let mood = "Happy";
 
-  if (average < 35) mood = "Needs attention";
-  else if (average < 55) mood = "A little quiet";
-  else if (average > 90) mood = "Super happy";
+  if (average < 35) {
+    mood = "Needs attention";
+  } else if (average < 55) {
+    mood = "A little quiet";
+  } else if (average > 90) {
+    mood = "Super happy";
+  }
 
   document.getElementById("mood").textContent = mood;
 
@@ -302,10 +345,15 @@ function updateScreen() {
   updateWallet();
 }
 
+// =====================================
+// CAT SELECTION
+// =====================================
+
 function selectCat(id) {
   if (!cats[id]) return;
 
   selectedCat = id;
+
   updateScreen();
 
   playCatSound("meow");
@@ -319,18 +367,30 @@ function selectCat(id) {
   showSpeech(id, messages[id]);
 }
 
+// =====================================
+// SPEECH BUBBLES
+// =====================================
+
 function showSpeech(id, message) {
   const bubble = document.getElementById("speech-" + id);
+
+  if (!bubble) return;
 
   bubble.textContent = message;
   bubble.classList.remove("show");
 
   void bubble.offsetWidth;
+
   bubble.classList.add("show");
 }
 
+// =====================================
+// DIARY
+// =====================================
+
 function addDiary(message) {
   const diary = document.getElementById("diary");
+
   const entry = document.createElement("p");
 
   entry.className = "diary-entry";
@@ -343,13 +403,25 @@ function addDiary(message) {
   }
 }
 
+// =====================================
+// COINS
+// =====================================
+
 function earnCoins(amount) {
   coins += amount;
   updateWallet();
 }
 
+// =====================================
+// CAT INTERACTIONS
+// =====================================
+
 function interact(action) {
   const cat = cats[selectedCat];
+
+  if (!cat || !rewards.hasOwnProperty(action)) {
+    return;
+  }
 
   if (action === "feed" && supplies.food <= 0) {
     showSpeech(selectedCat, "no food left!");
@@ -395,12 +467,9 @@ function interact(action) {
       cat.happiness = clamp(cat.happiness + 12);
       cat.energy = clamp(cat.energy + 8);
       break;
-
-    default:
-      return;
   }
 
-  // Real purring for affection, real meows for other actions
+  // Real purring for affection
   if (action === "pet" || action === "cuddle") {
     playCatSound("purr");
   } else {
@@ -408,7 +477,9 @@ function interact(action) {
   }
 
   const reactions = cat.messages[action];
-  const reaction = reactions[Math.floor(Math.random() * reactions.length)];
+
+  const reaction =
+    reactions[Math.floor(Math.random() * reactions.length)];
 
   const reward = rewards[action];
 
@@ -426,6 +497,10 @@ function interact(action) {
   updateScreen();
   saveGame();
 }
+
+// =====================================
+// SHOP
+// =====================================
 
 function buyItem(itemId) {
   const item = shopItems[itemId];
@@ -445,11 +520,17 @@ function buyItem(itemId) {
   document.getElementById("shopMessage").textContent =
     `You bought ${item.name}! Added ${item.amount} to your supplies ♡`;
 
-  addDiary(`You bought ${item.name} from the pet shop 🛍️`);
+  addDiary(
+    `You bought ${item.name} from the pet shop 🛍️`
+  );
 
   updateScreen();
   saveGame();
 }
+
+// =====================================
+// START GAME
+// =====================================
 
 function startGame() {
   loadGame();
