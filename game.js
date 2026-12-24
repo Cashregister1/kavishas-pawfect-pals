@@ -3,11 +3,10 @@ const cats = {
   oreo: {
     name: "Oreo",
     emoji: "🖤",
-    description: "A little curious, a little cheeky, and always doing their own thing.",
+    description: "A cheeky little explorer who likes doing things their own way.",
     happiness: 75,
     fullness: 70,
     energy: 85,
-    personality: "cheeky",
     messages: {
       pet: ["purr... ♡", "okay, that was nice", "more pets please"],
       feed: ["FOOD!!", "nom nom nom", "exactly what i wanted"],
@@ -19,11 +18,10 @@ const cats = {
   koko: {
     name: "Koko",
     emoji: "🤍",
-    description: "A sweet little companion who loves attention and cosy cuddles.",
+    description: "A gentle sweetheart who loves attention and cosy cuddles.",
     happiness: 85,
     fullness: 75,
     energy: 80,
-    personality: "gentle",
     messages: {
       pet: ["purrrrr ♡", "i love you!", "that's the spot!"],
       feed: ["thank you!", "so yummy ♡", "i was hungry"],
@@ -35,77 +33,131 @@ const cats = {
   nugget: {
     name: "Nugget",
     emoji: "🧡",
-    description: "A playful little explorer who always seems to find trouble.",
+    description: "A playful little troublemaker who is always ready for an adventure.",
     happiness: 80,
     fullness: 65,
     energy: 95,
-    personality: "playful",
     messages: {
       pet: ["hehe, tickles!", "not bad!", "more more!"],
       feed: ["I'M STARVING", "CHOMP CHOMP", "delicious!!"],
       play: ["CHAOS TIME!", "zoomies!!", "I WIN!"],
       treat: ["GIMME GIMME", "BEST THING EVER", "MORE?!"],
-      cuddle: ["five more minutes", "zzzz...", "okay, i admit it's nice"]
+      cuddle: ["five more minutes", "zzzz...", "okay, it's nice"]
     }
   }
 };
 
+const rewards = {
+  pet: 3,
+  feed: 2,
+  play: 5,
+  treat: 2,
+  cuddle: 3
+};
+
+const shopItems = {
+  food: {
+    name: "Cat food",
+    price: 10,
+    amount: 5
+  },
+  treats: {
+    name: "Treat box",
+    price: 8,
+    amount: 5
+  },
+  toys: {
+    name: "New toy",
+    price: 15,
+    amount: 1
+  }
+};
+
+let coins = 20;
 let supplies = {
-  food: 10,
-  treats: 5
+  food: 5,
+  treats: 3,
+  toys: 1
 };
 
 let selectedCat = "oreo";
-
-function loadGame() {
-  try {
-    const saved = localStorage.getItem("kavishaPawfectPals");
-
-    if (saved) {
-      const data = JSON.parse(saved);
-
-      if (data.cats && data.supplies) {
-        for (const id of Object.keys(cats)) {
-          if (data.cats[id]) {
-            cats[id].happiness = clamp(data.cats[id].happiness);
-            cats[id].fullness = clamp(data.cats[id].fullness);
-            cats[id].energy = clamp(data.cats[id].energy);
-          }
-        }
-
-        supplies.food = Math.max(0, Number(data.supplies.food) || 0);
-        supplies.treats = Math.max(0, Number(data.supplies.treats) || 0);
-      }
-    }
-  } catch (error) {
-    console.warn("Could not load saved game:", error);
-  }
-}
 
 function clamp(value) {
   return Math.max(0, Math.min(100, Number(value) || 0));
 }
 
 function saveGame() {
-  const saveData = {
-    cats: {},
-    supplies
+  const data = {
+    coins,
+    supplies,
+    cats: {}
   };
 
-  for (const id of Object.keys(cats)) {
-    saveData.cats[id] = {
+  Object.keys(cats).forEach(id => {
+    data.cats[id] = {
       happiness: cats[id].happiness,
       fullness: cats[id].fullness,
       energy: cats[id].energy
     };
-  }
+  });
 
   try {
-    localStorage.setItem("kavishaPawfectPals", JSON.stringify(saveData));
-    document.getElementById("saveStatus").textContent = "Saved";
+    localStorage.setItem("kavishaPawfectPals", JSON.stringify(data));
+    document.getElementById("shopMessage").textContent =
+      "Your progress has been saved ♡";
   } catch (error) {
-    document.getElementById("saveStatus").textContent = "Save unavailable";
+    console.warn("Could not save game:", error);
   }
+
+  updateWallet();
+}
+
+function loadGame() {
+  try {
+    const saved = localStorage.getItem("kavishaPawfectPals");
+    if (!saved) return;
+
+    const data = JSON.parse(saved);
+
+    if (Number.isFinite(data.coins)) {
+      coins = Math.max(0, data.coins);
+    }
+
+    if (data.supplies) {
+      supplies.food = Math.max(0, Number(data.supplies.food) || 0);
+      supplies.treats = Math.max(0, Number(data.supplies.treats) || 0);
+      supplies.toys = Math.max(0, Number(data.supplies.toys) || 0);
+    }
+
+    if (data.cats) {
+      Object.keys(cats).forEach(id => {
+        const savedCat = data.cats[id];
+        if (!savedCat) return;
+
+        cats[id].happiness = clamp(savedCat.happiness);
+        cats[id].fullness = clamp(savedCat.fullness);
+        cats[id].energy = clamp(savedCat.energy);
+      });
+    }
+  } catch (error) {
+    console.warn("Could not load saved game:", error);
+  }
+}
+
+function updateWallet() {
+  document.getElementById("coins").textContent = coins;
+  document.getElementById("shopCoins").textContent = coins;
+}
+
+function updateInventory() {
+  document.getElementById("foodCount").textContent = supplies.food;
+  document.getElementById("treatCount").textContent = supplies.treats;
+  document.getElementById("toyCount").textContent = supplies.toys;
+}
+
+function updateStat(name, value) {
+  document.getElementById(name + "Value").textContent = value + "%";
+  document.getElementById(name + "Bar").style.width = value + "%";
 }
 
 function updateScreen() {
@@ -129,20 +181,15 @@ function updateScreen() {
 
   document.getElementById("mood").textContent = mood;
 
-  document.getElementById("foodCount").textContent = supplies.food;
-  document.getElementById("treatCount").textContent = supplies.treats;
-
   document.querySelectorAll(".cat").forEach(button => {
     button.classList.toggle(
       "selected",
       button.dataset.cat === selectedCat
     );
   });
-}
 
-function updateStat(name, value) {
-  document.getElementById(name + "Value").textContent = value + "%";
-  document.getElementById(name + "Bar").style.width = value + "%";
+  updateInventory();
+  updateWallet();
 }
 
 function selectCat(id) {
@@ -166,9 +213,7 @@ function showSpeech(id, message) {
   bubble.textContent = message;
   bubble.classList.remove("show");
 
-  // Restart the speech animation.
   void bubble.offsetWidth;
-
   bubble.classList.add("show");
 }
 
@@ -186,52 +231,53 @@ function addDiary(message) {
   }
 }
 
+function earnCoins(amount) {
+  coins += amount;
+  updateWallet();
+}
+
 function interact(action) {
   const cat = cats[selectedCat];
-  let message = "";
+
+  if (action === "feed" && supplies.food <= 0) {
+    showSpeech(selectedCat, "no food left!");
+    document.getElementById("shopMessage").textContent =
+      "You're out of cat food! Visit the shop 🥣";
+    return;
+  }
+
+  if (action === "treat" && supplies.treats <= 0) {
+    showSpeech(selectedCat, "no treats left!");
+    document.getElementById("shopMessage").textContent =
+      "You're out of treats! Visit the shop 🦴";
+    return;
+  }
 
   switch (action) {
     case "pet":
       cat.happiness = clamp(cat.happiness + 10);
-      message = "You gave " + cat.name + " some lovely pets ♡";
       break;
 
     case "feed":
-      if (supplies.food <= 0) {
-        showSpeech(selectedCat, "no food left!");
-        addDiary("You're out of cat food! 🥣");
-        return;
-      }
-
       supplies.food--;
       cat.fullness = clamp(cat.fullness + 25);
       cat.happiness = clamp(cat.happiness + 5);
-      message = "You fed " + cat.name + " a tasty meal 🥣";
       break;
 
     case "play":
       cat.happiness = clamp(cat.happiness + 18);
       cat.energy = clamp(cat.energy - 12);
-      message = "You played with " + cat.name + " 🧶";
       break;
 
     case "treat":
-      if (supplies.treats <= 0) {
-        showSpeech(selectedCat, "no treats left!");
-        addDiary("You're out of treats! 🦴");
-        return;
-      }
-
       supplies.treats--;
       cat.happiness = clamp(cat.happiness + 15);
       cat.fullness = clamp(cat.fullness + 8);
-      message = "You gave " + cat.name + " a special treat 🦴";
       break;
 
     case "cuddle":
       cat.happiness = clamp(cat.happiness + 12);
       cat.energy = clamp(cat.energy + 8);
-      message = "You had a cosy cuddle with " + cat.name + " ☁️";
       break;
 
     default:
@@ -241,8 +287,40 @@ function interact(action) {
   const reactions = cat.messages[action];
   const reaction = reactions[Math.floor(Math.random() * reactions.length)];
 
+  const reward = rewards[action];
+  earnCoins(reward);
+
   showSpeech(selectedCat, reaction);
-  addDiary(message);
+  addDiary(
+    `${cat.name}: ${action}! You earned ${reward} paw coins 🐾`
+  );
+
+  document.getElementById("shopMessage").textContent =
+    `You earned ${reward} paw coins! Lovely work ♡`;
+
+  updateScreen();
+  saveGame();
+}
+
+function buyItem(itemId) {
+  const item = shopItems[itemId];
+
+  if (!item) return;
+
+  if (coins < item.price) {
+    document.getElementById("shopMessage").textContent =
+      `You need ${item.price - coins} more paw coins for ${item.name}!`;
+    return;
+  }
+
+  coins -= item.price;
+  supplies[itemId] += item.amount;
+
+  document.getElementById("shopMessage").textContent =
+    `You bought ${item.name}! Added ${item.amount} to your supplies ♡`;
+
+  addDiary(`You bought ${item.name} from the pet shop 🛍️`);
+
   updateScreen();
   saveGame();
 }
@@ -262,7 +340,14 @@ function startGame() {
     });
   });
 
+  document.querySelectorAll(".buy-btn").forEach(button => {
+    button.addEventListener("click", () => {
+      buyItem(button.dataset.buy);
+    });
+  });
+
   updateScreen();
+
   showSpeech("oreo", "hello!");
   showSpeech("koko", "meow!");
   showSpeech("nugget", "hi there!");
