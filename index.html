@@ -5,9 +5,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kavisha's Pawfect Pals 🐾</title>
-  <link rel="stylesheet" href="style.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <main class="game">
@@ -15,11 +16,12 @@
       <div>
         <p class="eyebrow">A LITTLE WORLD FULL OF LOVE</p>
         <h1>Kavisha's <span>Pawfect Pals</span> ♡</h1>
-        <p class="subtitle">Your three little companions are waiting for you</p>
+        <p class="subtitle">A cosy home for three very special cats</p>
       </div>
-      <div class="save-indicator">
-        <span class="save-dot"></span>
-        <span id="saveStatus">Saved</span>
+      <div class="wallet">
+        <span>🐾</span>
+        <strong id="coins">20</strong>
+        <small>paw coins</small>
       </div>
     </header>
 
@@ -29,42 +31,88 @@
         <div class="sun"></div>
         <div class="cloud cloud-one"></div>
         <div class="cloud cloud-two"></div>
-        <div class="window-sill"></div>
       </div>
-      <div class="shelf">
-        <span>🌿</span><span>🪴</span><span>🌼</span>
-      </div>
+      <div class="shelf"><span>🌿</span><span>🪴</span><span>🌼</span></div>
       <div class="wall-picture">♡</div>
       <div class="rug"></div>
-      <div class="cat-area" id="catArea">
-        <button class="cat" data-cat="oreo" style="--cat-x: 15%">
+
+      <div class="cat-area">
+        <button class="cat selected" data-cat="oreo" aria-label="Select Oreo">
           <span class="speech" id="speech-oreo">hello!</span>
-          <span class="cat-emoji oreo">🐈‍⬛</span>
+          <svg class="cat-art oreo-art" viewBox="0 0 150 150" aria-hidden="true">
+            <path class="tail" d="M105 108 C143 112 139 70 119 76" />
+            <ellipse class="body" cx="76" cy="108" rx="43" ry="27"/>
+            <ellipse class="patch" cx="78" cy="112" rx="19" ry="17"/>
+            <path class="ear" d="M39 48 L34 12 L65 34 Z"/>
+            <path class="ear" d="M84 34 L116 12 L110 51 Z"/>
+            <circle class="head" cx="75" cy="58" r="43"/>
+            <path class="inner-ear" d="M43 39 L41 22 L57 35 Z"/>
+            <path class="inner-ear" d="M91 35 L108 22 L104 41 Z"/>
+            <ellipse class="muzzle" cx="75" cy="72" rx="17" ry="12"/>
+            <ellipse class="eye" cx="59" cy="56" rx="4" ry="6"/>
+            <ellipse class="eye" cx="91" cy="56" rx="4" ry="6"/>
+            <path class="nose" d="M70 69 Q75 64 80 69 L75 74 Z"/>
+            <path class="mouth" d="M75 74 Q69 82 64 77 M75 74 Q81 82 86 77"/>
+            <path class="whisker" d="M57 73 L35 68 M57 79 L36 83 M93 73 L115 68 M93 79 L114 83"/>
+          </svg>
           <span class="cat-name">Oreo</span>
           <span class="cat-heart">♡</span>
         </button>
-        <button class="cat" data-cat="koko" style="--cat-x: 44%">
+
+        <button class="cat" data-cat="koko" aria-label="Select Koko">
           <span class="speech" id="speech-koko">meow!</span>
-          <span class="cat-emoji koko">🐈</span>
+          <svg class="cat-art koko-art" viewBox="0 0 150 150" aria-hidden="true">
+            <path class="tail" d="M105 108 C143 112 139 70 119 76"/>
+            <ellipse class="body" cx="76" cy="108" rx="43" ry="27"/>
+            <ellipse class="patch" cx="78" cy="112" rx="19" ry="17"/>
+            <path class="ear" d="M39 48 L34 12 L65 34 Z"/>
+            <path class="ear" d="M84 34 L116 12 L110 51 Z"/>
+            <circle class="head" cx="75" cy="58" r="43"/>
+            <path class="inner-ear" d="M43 39 L41 22 L57 35 Z"/>
+            <path class="inner-ear" d="M91 35 L108 22 L104 41 Z"/>
+            <ellipse class="muzzle" cx="75" cy="72" rx="17" ry="12"/>
+            <ellipse class="eye" cx="59" cy="56" rx="4" ry="6"/>
+            <ellipse class="eye" cx="91" cy="56" rx="4" ry="6"/>
+            <path class="nose" d="M70 69 Q75 64 80 69 L75 74 Z"/>
+            <path class="mouth" d="M75 74 Q69 82 64 77 M75 74 Q81 82 86 77"/>
+            <path class="whisker" d="M57 73 L35 68 M57 79 L36 83 M93 73 L115 68 M93 79 L114 83"/>
+          </svg>
           <span class="cat-name">Koko</span>
           <span class="cat-heart">♡</span>
         </button>
-        <button class="cat" data-cat="nugget" style="--cat-x: 73%">
+
+        <button class="cat" data-cat="nugget" aria-label="Select Nugget">
           <span class="speech" id="speech-nugget">hi there!</span>
-          <span class="cat-emoji nugget">🐈</span>
+          <svg class="cat-art nugget-art" viewBox="0 0 150 150" aria-hidden="true">
+            <path class="tail" d="M105 108 C143 112 139 70 119 76"/>
+            <ellipse class="body" cx="76" cy="108" rx="43" ry="27"/>
+            <ellipse class="patch" cx="78" cy="112" rx="19" ry="17"/>
+            <path class="ear" d="M39 48 L34 12 L65 34 Z"/>
+            <path class="ear" d="M84 34 L116 12 L110 51 Z"/>
+            <circle class="head" cx="75" cy="58" r="43"/>
+            <path class="inner-ear" d="M43 39 L41 22 L57 35 Z"/>
+            <path class="inner-ear" d="M91 35 L108 22 L104 41 Z"/>
+            <ellipse class="muzzle" cx="75" cy="72" rx="17" ry="12"/>
+            <ellipse class="eye" cx="59" cy="56" rx="4" ry="6"/>
+            <ellipse class="eye" cx="91" cy="56" rx="4" ry="6"/>
+            <path class="nose" d="M70 69 Q75 64 80 69 L75 74 Z"/>
+            <path class="mouth" d="M75 74 Q69 82 64 77 M75 74 Q81 82 86 77"/>
+            <path class="whisker" d="M57 73 L35 68 M57 79 L36 83 M93 73 L115 68 M93 79 L114 83"/>
+          </svg>
           <span class="cat-name">Nugget</span>
           <span class="cat-heart">♡</span>
         </button>
       </div>
+
       <div class="floor">
-        <div class="food-bowl">🥣</div>
-        <div class="toy-ball">🧶</div>
-        <div class="cat-bed">🛏️</div>
+        <span class="floor-item bowl">🥣</span>
+        <span class="floor-item yarn">🧶</span>
+        <span class="floor-item bed">🛏️</span>
       </div>
     </section>
 
     <section class="content">
-      <div class="panel cat-panel">
+      <div class="panel">
         <div class="section-heading">
           <div>
             <p class="eyebrow">YOUR COMPANION</p>
@@ -72,8 +120,7 @@
           </div>
           <span class="mood-pill" id="mood">Happy</span>
         </div>
-
-        <p class="cat-description" id="description">A little curious, a little cheeky, and always doing their own thing.</p>
+        <p class="cat-description" id="description"></p>
 
         <div class="stats">
           <div class="stat">
@@ -81,7 +128,7 @@
             <div class="bar"><div id="happinessBar" class="bar-fill happiness-fill"></div></div>
           </div>
           <div class="stat">
-            <div class="stat-label"><span>🍗 Fullness</span><strong id="fullnessValue">70%</strong></div>
+            <div class="stat-label"><span>🥣 Fullness</span><strong id="fullnessValue">70%</strong></div>
             <div class="bar"><div id="fullnessBar" class="bar-fill fullness-fill"></div></div>
           </div>
           <div class="stat">
@@ -91,15 +138,16 @@
         </div>
 
         <div class="actions">
-          <button class="action-btn pink" data-action="pet"><span>♡</span> Pet</button>
-          <button class="action-btn yellow" data-action="feed"><span>🥣</span> Feed</button>
-          <button class="action-btn purple" data-action="play"><span>🧶</span> Play</button>
-          <button class="action-btn green" data-action="treat"><span>🦴</span> Treat</button>
-          <button class="action-btn blue" data-action="cuddle"><span>☁️</span> Cuddle</button>
+          <button class="action-btn pink" data-action="pet"><span>♡</span>Pet</button>
+          <button class="action-btn yellow" data-action="feed"><span>🥣</span>Feed</button>
+          <button class="action-btn purple" data-action="play"><span>🧶</span>Play</button>
+          <button class="action-btn green" data-action="treat"><span>🦴</span>Treat</button>
+          <button class="action-btn blue" data-action="cuddle"><span>☁️</span>Cuddle</button>
         </div>
+        <p class="reward-note">Every interaction earns paw coins! 🐾</p>
       </div>
 
-      <aside class="panel side-panel">
+      <aside class="panel">
         <p class="eyebrow">LITTLE MOMENTS</p>
         <h2>Cat diary 📖</h2>
         <div id="diary" class="diary">
@@ -107,15 +155,52 @@
         </div>
         <div class="inventory">
           <h3>Your supplies</h3>
-          <div class="supply"><span>🥣 Cat food</span><strong id="foodCount">10</strong></div>
-          <div class="supply"><span>🦴 Treats</span><strong id="treatCount">5</strong></div>
-          <div class="supply"><span>🧶 Toys</span><strong>Unlimited</strong></div>
+          <div class="supply"><span>🥣 Cat food</span><strong id="foodCount">5</strong></div>
+          <div class="supply"><span>🦴 Treats</span><strong id="treatCount">3</strong></div>
+          <div class="supply"><span>🧶 Toys</span><strong id="toyCount">1</strong></div>
         </div>
       </aside>
     </section>
 
-    <footer>Made with love for Kavisha ♡</footer>
+    <section class="panel shop-panel">
+      <div class="shop-heading">
+        <div>
+          <p class="eyebrow">THE LITTLE PET SHOP</p>
+          <h2>Shop for your cats 🛍️</h2>
+          <p class="cat-description">Spend your paw coins on lovely things for your cats</p>
+        </div>
+        <div class="shop-wallet">🐾 <strong id="shopCoins">20</strong></div>
+      </div>
+
+      <div class="shop-grid">
+        <article class="shop-item">
+          <div class="item-picture">🥣</div>
+          <h3>Cat food</h3>
+          <p>Restock 5 meals</p>
+          <strong class="price">10 🐾</strong>
+          <button class="buy-btn" data-buy="food">Buy</button>
+        </article>
+        <article class="shop-item">
+          <div class="item-picture">🦴</div>
+          <h3>Treat box</h3>
+          <p>Get 5 tasty treats</p>
+          <strong class="price">8 🐾</strong>
+          <button class="buy-btn" data-buy="treats">Buy</button>
+        </article>
+        <article class="shop-item">
+          <div class="item-picture">🧶</div>
+          <h3>New toy</h3>
+          <p>Add a toy to your room</p>
+          <strong class="price">15 🐾</strong>
+          <button class="buy-btn" data-buy="toys">Buy</button>
+        </article>
+      </div>
+      <p id="shopMessage" class="shop-message" aria-live="polite">Your cats will love their new goodies ♡</p>
+    </section>
+
+    <footer>Made with love for Kavisha ♡ · Play as long as you like</footer>
   </main>
+
   <script src="game.js"></script>
 </body>
 </html>
